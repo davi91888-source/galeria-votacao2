@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galeria de Votação</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(135deg, #2c3e50, #4ca1af);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      width: 90%;
+      max-width: 1000px;
+      margin: 20px auto;
+    }
+
+    .photo-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s;
+    }
+
+    .photo-card:hover {
+      transform: scale(1.05);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+    }
+
+    .photo-card button {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      background: #00c6ff;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .photo-card button:hover {
+      background: #0099cc;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 15px;
+      font-size: 0.9em;
+      opacity: 0.8;
+    }
+
+    #adminPanel {
+      display: none;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+
+    input[type="password"], input[type="text"] {
+      padding: 8px;
+      border-radius: 6px;
+      border: none;
+      outline: none;
+      margin: 5px;
+    }
+
+    button.add-photo {
+      background: #4caf50;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Galeria de Votação</h1>
+    <p>Vote na sua foto favorita!</p>
+  </header>
+
+  <div id="gallery"></div>
+
+  <div id="adminPanel">
+    <h3>Painel do Administrador</h3>
+    <input type="text" id="photoUrl" placeholder="URL da imagem" />
+    <button class="add-photo" onclick="addPhoto()">Adicionar Foto</button>
+  </div>
+
+  <footer>© 2025 Galeria de Votação</footer>
+
+  <script>
+    const photos = JSON.parse(localStorage.getItem("photos")) || [
+      { id: 1, url: "https://picsum.photos/id/1015/500/300", votes: 0 },
+      { id: 2, url: "https://picsum.photos/id/1016/500/300", votes: 0 },
+      { id: 3, url: "https://picsum.photos/id/1018/500/300", votes: 0 },
+    ];
+
+    const votedPhotoId = localStorage.getItem("votedPhotoId");
+    const gallery = document.getElementById("gallery");
+
+    function renderGallery() {
+      gallery.innerHTML = "";
+      photos.forEach((photo) => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `
+          <img src="${photo.url}" alt="Foto ${photo.id}">
+          <p>${photo.votes} votos</p>
+          <button onclick="vote(${photo.id})" ${
+          votedPhotoId ? "disabled" : ""
+        }>
+            ${votedPhotoId == photo.id ? "Você votou aqui!" : "Votar"}
+          </button>
+        `;
+        gallery.appendChild(card);
+      });
+    }
+
+    function vote(id) {
+      if (localStorage.getItem("votedPhotoId")) {
+        alert("Você já votou em uma foto!");
+        return;
+      }
+      const photo = photos.find((p) => p.id === id);
+      photo.votes++;
+      localStorage.setItem("votedPhotoId", id);
+      localStorage.setItem("photos", JSON.stringify(photos));
+      renderGallery();
+    }
+
+    function addPhoto() {
+      const url = document.getElementById("photoUrl").value;
+      if (!url) return alert("Insira a URL da imagem!");
+      const newPhoto = { id: Date.now(), url, votes: 0 };
+      photos.push(newPhoto);
+      localStorage.setItem("photos", JSON.stringify(photos));
+      document.getElementById("photoUrl").value = "";
+      renderGallery();
+    }
+
+    // Login do administrador (simples)
+    const adminPassword = "admin123"; // 🔒 Troque aqui sua senha!
+    const password = prompt("Digite a senha do administrador (ou pressione Cancelar):");
+    if (password === adminPassword) {
+      document.getElementById("adminPanel").style.display = "block";
+    }
+
+    renderGallery();
+  </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeria de Votação</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #2b5876, #4e4376);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header {
+      text-align: center;
+      margin-top: 20px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 0.5rem;
+    }
+    p {
+      opacity: 0.8;
+    }
+
+    /* Galeria */
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      width: 90%;
+      max-width: 1000px;
+      margin: 30px auto;
+    }
+
+    .photo-card {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+    .photo-card:hover {
+      transform: translateY(-6px);
+    }
+    .photo-card img {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+    }
+    .photo-card .info {
+      padding: 12px;
+      text-align: center;
+    }
+    .photo-card button {
+      margin-top: 8px;
+      width: 100%;
+      padding: 10px;
+      background: #00c6ff;
+      border: none;
+      border-radius: 0 0 10px 10px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .photo-card button:hover {
+      background: #0099cc;
+    }
+
+    /* Painel Admin */
+    #adminPanel {
+      display: none;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 25px;
+      border-radius: 15px;
+      text-align: center;
+      width: 90%;
+      max-width: 700px;
+      margin-bottom: 40px;
+    }
+    #adminPanel h2 {
+      margin-top: 0;
+    }
+    #adminPanel input {
+      width: 60%;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      margin: 10px 5px;
+    }
+    #adminPanel button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #4caf50;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    #adminPanel button:hover {
+      background: #3d8b41;
+    }
+    #stats {
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 10px;
+    }
+
+    /* Tela de Login */
+    #loginScreen {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 30px;
+      border-radius: 15px;
+      margin-top: 100px;
+      text-align: center;
+      display: none;
+    }
+    #loginScreen input {
+      display: block;
+      margin: 10px auto;
+      padding: 10px;
+      width: 80%;
+      border: none;
+      border-radius: 8px;
+    }
+    #loginScreen button {
+      background: #00c6ff;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+    #loginScreen button:hover {
+      background: #0099cc;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 15px;
+      opacity: 0.8;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📸 Galeria de Votação</h1>
+    <p>Vote na sua foto favorita!</p>
+  </header>
+
+  <div id="gallery"></div>
+
+  <div id="loginScreen">
+    <h2>Login do Administrador</h2>
+    <input type="text" id="username" placeholder="Usuário" />
+    <input type="password" id="password" placeholder="Senha" />
+    <button onclick="login()">Entrar</button>
+  </div>
+
+  <div id="adminPanel">
+    <h2>Painel do Administrador</h2>
+    <input type="text" id="photoUrl" placeholder="URL da imagem" />
+    <button onclick="addPhoto()">Adicionar Foto</button>
+    <div id="stats"></div>
+  </div>
+
+  <footer>© 2025 Galeria de Votação</footer>
+
+  <script>
+    // --- Dados principais ---
+    const ADMIN_USER = "galodoido";
+    const ADMIN_PASS = "senha123"; // troque a senha!
+    const photos = JSON.parse(localStorage.getItem("photos")) || [];
+    let votedPhotoId = localStorage.getItem("votedPhotoId");
+    let totalViews = parseInt(localStorage.getItem("views") || "0");
+    const gallery = document.getElementById("gallery");
+
+    // Contador de visualizações
+    totalViews++;
+    localStorage.setItem("views", totalViews);
+
+    function renderGallery() {
+      gallery.innerHTML = "";
+      photos.forEach((photo) => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+        card.innerHTML = `
+          <img src="${photo.url}" alt="Foto">
+          <div class="info">
+            <p><strong>${photo.votes || 0}</strong> votos</p>
+            <button onclick="vote(${photo.id})" ${votedPhotoId ? "disabled" : ""}>
+              ${votedPhotoId == photo.id ? "Você votou aqui!" : "Votar"}
+            </button>
+          </div>
+        `;
+        gallery.appendChild(card);
+      });
+    }
+
+    function vote(id) {
+      if (votedPhotoId) {
+        alert("Você já votou em uma foto!");
+        return;
+      }
+      const photo = photos.find((p) => p.id === id);
+      if (photo) {
+        photo.votes = (photo.votes || 0) + 1;
+        votedPhotoId = id;
+        localStorage.setItem("votedPhotoId", id);
+        localStorage.setItem("photos", JSON.stringify(photos));
+        renderGallery();
+        updateStats();
+      }
+    }
+
+    function addPhoto() {
+      const url = document.getElementById("photoUrl").value.trim();
+      if (!url) return alert("Digite a URL da imagem!");
+      const newPhoto = { id: Date.now(), url, votes: 0 };
+      photos.push(newPhoto);
+      localStorage.setItem("photos", JSON.stringify(photos));
+      document.getElementById("photoUrl").value = "";
+      renderGallery();
+      updateStats();
+    }
+
+    // --- Login ---
+    function showLogin() {
+      document.getElementById("loginScreen").style.display = "block";
+    }
+
+    function login() {
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+      if (user === ADMIN_USER && pass === ADMIN_PASS) {
+        alert("Bem-vindo, administrador!");
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        updateStats();
+      } else {
+        alert("Usuário ou senha incorretos!");
+      }
+    }
+
+    function updateStats() {
+      const totalVotos = photos.reduce((acc, p) => acc + (p.votes || 0), 0);
+      document.getElementById("stats").innerHTML = `
+        <h3>📊 Estatísticas</h3>
+        <p><strong>Total de fotos:</strong> ${photos.length}</p>
+        <p><strong>Total de votos:</strong> ${totalVotos}</p>
+        <p><strong>Total de visualizações:</strong> ${totalViews}</p>
+      `;
+    }
+
+    renderGallery();
+    showLogin();
+  </script>
+</body>
+</html>
